@@ -1,6 +1,5 @@
 plugins {
     id 'java'
-    id 'com.gradleup.shadow' version '9.2.2'
 }
 
 group = 'com.kodari'
@@ -9,13 +8,11 @@ version = '1.0.0'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
-    maven { url = 'https://jitpack.io' }
 }
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:26.3.build.+'
     compileOnly 'io.github.toxicity188:bettermodel-bukkit-api:3.8.0'
-    implementation 'com.github.cryptomorin:XSeries:13.3.2'
 }
 
 java {
@@ -25,10 +22,3 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
-
-tasks.shadowJar {
-    archiveClassifier = ''
-    relocate 'com.cryptomorin.xseries', 'com.kodari.species.libs.xseries'
-}
-
-tasks.build { dependsOn tasks.shadowJar }
