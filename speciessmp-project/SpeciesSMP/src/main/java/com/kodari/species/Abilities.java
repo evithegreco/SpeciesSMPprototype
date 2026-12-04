@@ -1,9 +1,5 @@
 package com.kodari.species;
 
-import com.cryptomorin.xseries.XMaterial;
-import com.cryptomorin.xseries.XPotion;
-import com.cryptomorin.xseries.XSound;
-import com.cryptomorin.xseries.particles.XParticle;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
@@ -61,7 +57,7 @@ public final class Abilities implements Listener {
             boolean rain = player.getWorld().hasStorm() && player.getWorld().getHighestBlockYAt(player.getLocation()) <= player.getLocation().getBlockY();
             if (def.getBoolean("water-weakness.enabled") && (inWater || rain)) weakness(player, def, "water-weakness");
             String particle = def.getString("ambient-particle", "");
-            if (!particle.isEmpty()) XParticle.of(particle).ifPresent(p -> player.getWorld().spawnParticle(p.get(), player.getLocation().add(0, 1, 0), 4, 0.3, 0.7, 0.3, 0));
+            if (!particle.isEmpty()) Compat.particle(particle).ifPresent(p -> player.getWorld().spawnParticle(p, player.getLocation().add(0, 1, 0), 4, 0.3, 0.7, 0.3, 0));
             if (def.getBoolean("repel-creepers")) {
                 for (Entity entity : player.getNearbyEntities(6, 4, 6)) if (entity instanceof Creeper creeper) {
                     if (player.equals(creeper.getTarget())) creeper.setTarget(null);
@@ -89,7 +85,7 @@ public final class Abilities implements Listener {
                 catch (NumberFormatException ignored) { continue; }
             }
             final int level = amplifier;
-            XPotion.matchXPotion(parts[0]).map(effect -> effect.buildPotionEffect(60, level)).ifPresent(player::addPotionEffect);
+            Compat.potion(parts[0]).map(effect -> new org.bukkit.potion.PotionEffect(effect, 60, level)).ifPresent(player::addPotionEffect);
         }
     }
 
@@ -127,7 +123,7 @@ public final class Abilities implements Listener {
         };
         String sound = def.getString("sounds." + type, fallback);
         if (sound == null || sound.isBlank()) return;
-        XSound.matchXSound(sound).map(XSound::get).ifPresent(value -> player.getWorld().playSound(
+        Compat.sound(sound).ifPresent(value -> player.getWorld().playSound(
                 player.getLocation(), value, SoundCategory.PLAYERS,
                 (float) Math.max(0, def.getDouble("sounds.volume", 1)),
                 (float) Math.max(0.5, Math.min(2, def.getDouble("sounds.pitch", 1)))));
@@ -157,8 +153,8 @@ public final class Abilities implements Listener {
         int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] direction : directions) {
             Block adjacent = feet.getRelative(direction[0], 0, direction[1]);
-            boolean allowed = def.getStringList("climb.blocks").stream().anyMatch(name -> XMaterial.matchXMaterial(name)
-                    .map(XMaterial::parseMaterial).map(material -> material == adjacent.getType()).orElse(false));
+            boolean allowed = def.getStringList("climb.blocks").stream().anyMatch(name -> Compat.material(name)
+                    .map(material -> material == adjacent.getType()).orElse(false));
             if (allowed) {
                 Vector velocity = player.getVelocity();
                 velocity.setY(Math.max(velocity.getY(), def.getDouble("climb.speed", 0.18)));
@@ -227,7 +223,7 @@ public final class Abilities implements Listener {
     }
 
     private void effect(Player player, String name, int duration, int amplifier) {
-        XPotion.matchXPotion(name).map(potion -> potion.buildPotionEffect(duration, amplifier)).ifPresent(player::addPotionEffect);
+        Compat.potion(name).map(potion -> new org.bukkit.potion.PotionEffect(potion, duration, amplifier)).ifPresent(player::addPotionEffect);
     }
 
     public void forget(Player player) {
