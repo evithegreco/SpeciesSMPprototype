@@ -1,8 +1,5 @@
 package com.kodari.species;
 
-import com.cryptomorin.xseries.XMaterial;
-import com.cryptomorin.xseries.XSound;
-import com.cryptomorin.xseries.particles.XParticle;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
@@ -109,7 +106,7 @@ public final class Cinematics implements Listener {
         if (active(player)) return false;
         ConfigurationSection def = plugin.species(species);
         if (def == null) return false;
-        ItemStack starItem = XMaterial.matchXMaterial("NETHER_STAR").map(XMaterial::parseItem).orElse(null);
+        ItemStack starItem = Compat.material("NETHER_STAR").map(ItemStack::new).orElse(null);
         if (starItem == null) {
             player.sendMessage("The introduction could not start: the star item is unavailable.");
             return false;
@@ -153,8 +150,8 @@ public final class Cinematics implements Listener {
         lines.add(def.getString("description", ""));
         lines.addAll(plugin.getConfig().getStringList("cinematic.introduction"));
         lines.addAll(Abilities.describe(def));
-        Sound music = XSound.matchXSound(plugin.getConfig().getString("cinematic.music", "MUSIC_DISC_OTHERSIDE"))
-                .map(XSound::get).orElse(null);
+        Sound music = Compat.sound(plugin.getConfig().getString("cinematic.music", "MUSIC_DISC_OTHERSIDE"))
+                .orElse(null);
         Session session = new Session(player, species, preview, scene, star, text, button, camera, backdrop, lines, reveal, color(def.getString("color", "WHITE")), music);
         sessions.put(player.getUniqueId(), session);
         plugin.removeAppearance(player);
@@ -189,7 +186,7 @@ public final class Cinematics implements Listener {
 
     private List<Entity> createBackdrop(Location scene) {
         List<Entity> backdrop = new ArrayList<>();
-        XMaterial.matchXMaterial("BLACK_CONCRETE").map(XMaterial::parseMaterial).ifPresent(material -> {
+        Compat.material("BLACK_CONCRETE").ifPresent(material -> {
             addWall(backdrop, scene.clone().add(-8, -5, -6), material, 16, 14, 0.1f);
             addWall(backdrop, scene.clone().add(-8, -5, 10), material, 16, 14, 0.1f);
             addWall(backdrop, scene.clone().add(-8, -5, -6), material, 0.1f, 14, 16);
@@ -220,9 +217,9 @@ public final class Cinematics implements Listener {
         session.star.teleport(position);
         if (session.ticks % 8 == 0) {
             if (session.line >= session.revealAt) {
-                XParticle.of("DUST").ifPresent(p -> session.player.spawnParticle(p.get(), position, 8, 0.35, 0.35, 0.35, 0, new Particle.DustOptions(session.color, 1.2f)));
+                Compat.particle("DUST").ifPresent(p -> session.player.spawnParticle(p, position, 8, 0.35, 0.35, 0.35, 0, new Particle.DustOptions(session.color, 1.2f)));
             } else {
-                XParticle.of("END_ROD").ifPresent(p -> session.player.spawnParticle(p.get(), position, 3, 0.2, 0.2, 0.2, 0));
+                Compat.particle("END_ROD").ifPresent(p -> session.player.spawnParticle(p, position, 3, 0.2, 0.2, 0.2, 0));
             }
         }
         if (!session.started) return;
@@ -245,13 +242,13 @@ public final class Cinematics implements Listener {
         }
         String line = session.lines.get(session.line);
         session.text.setText(SpeciesPlugin.color("&f" + line));
-        XSound.matchXSound(plugin.getConfig().getString("cinematic.subtitle-sound", "BLOCK_NOTE_BLOCK_CHIME"))
-                .map(XSound::get).ifPresent(sound -> session.player.playSound(session.player.getLocation(), sound,
+        Compat.sound(plugin.getConfig().getString("cinematic.subtitle-sound", "BLOCK_NOTE_BLOCK_CHIME"))
+                .ifPresent(sound -> session.player.playSound(session.player.getLocation(), sound,
                         SoundCategory.MASTER, (float) plugin.getConfig().getDouble("cinematic.subtitle-volume", 0.7),
                         (float) plugin.getConfig().getDouble("cinematic.subtitle-pitch", 1.3)));
         if (session.line == session.revealAt) {
             session.player.sendTitle(SpeciesPlugin.color("&f" + line), SpeciesPlugin.color("&7Your species has been revealed."), 10, interval - 10, 10);
-            XParticle.of("DUST").ifPresent(p -> session.player.spawnParticle(p.get(), position, 50, 0.8, 0.8, 0.8, 0, new Particle.DustOptions(session.color, 1.5f)));
+            Compat.particle("DUST").ifPresent(p -> session.player.spawnParticle(p, position, 50, 0.8, 0.8, 0.8, 0, new Particle.DustOptions(session.color, 1.5f)));
         } else {
             session.player.sendMessage(SpeciesPlugin.color("&7" + line));
         }
