@@ -57,7 +57,7 @@ public final class Abilities implements Listener {
             boolean rain = player.getWorld().hasStorm() && player.getWorld().getHighestBlockYAt(player.getLocation()) <= player.getLocation().getBlockY();
             if (def.getBoolean("water-weakness.enabled") && (inWater || rain)) weakness(player, def, "water-weakness");
             String particle = def.getString("ambient-particle", "");
-            if (!particle.isEmpty()) Compat.particle(particle).ifPresent(p -> player.getWorld().spawnParticle(p, player.getLocation().add(0, 1, 0), 4, 0.3, 0.7, 0.3, 0));
+            if (!particle.isEmpty()) Compat.particle(particle).ifPresent(p -> player.getWorld().spawnParticle(p, player.getLocation().add(0, 1, 0), 25, 0.4, 0.8, 0.4, 0.4));
             if (def.getBoolean("repel-creepers")) {
                 for (Entity entity : player.getNearbyEntities(6, 4, 6)) if (entity instanceof Creeper creeper) {
                     if (player.equals(creeper.getTarget())) creeper.setTarget(null);
